@@ -218,6 +218,7 @@ final class TodayViewController: UIViewController, TileDelegate {
 
     func tileDidLog(_ message: String, undo: (() -> Void)?) {
         Toast.show(in: view, message: message, undo: undo)
+        ReviewPrompter.didLog(in: view)
     }
 
     private func event(for row: UIView) -> Event? {

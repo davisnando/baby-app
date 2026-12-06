@@ -58,7 +58,7 @@ enum Units {
     static var weightSymbol: String { isMetric ? L("unit.kg") : L("unit.lb") }
 
     static func weight(_ kg: Double) -> String {
-        format(Measurement(value: kg, unit: UnitMass.kilograms).converted(to: weightUnit), digits: 2)
+        format(Measurement(value: kg, unit: UnitMass.kilograms).converted(to: weightUnit), digits: 2, style: .medium)
     }
 
     static func kg(fromDisplay value: Double) -> Double {
@@ -74,7 +74,7 @@ enum Units {
     static var lengthSymbol: String { isMetric ? L("unit.cm") : L("unit.in") }
 
     static func length(_ cm: Double) -> String {
-        format(Measurement(value: cm, unit: UnitLength.centimeters).converted(to: lengthUnit), digits: 1)
+        format(Measurement(value: cm, unit: UnitLength.centimeters).converted(to: lengthUnit), digits: 1, style: .medium)
     }
 
     static func cm(fromDisplay value: Double) -> Double {
@@ -101,10 +101,12 @@ enum Units {
         Measurement(value: c, unit: UnitTemperature.celsius).converted(to: temperatureUnit).value
     }
 
-    private static func format<U: Dimension>(_ m: Measurement<U>, digits: Int) -> String {
+    /// `.medium` for weight and length: the short style writes pounds as "#" and inches as a quote mark.
+    private static func format<U: Dimension>(_ m: Measurement<U>, digits: Int,
+                                             style: Formatter.UnitStyle = .short) -> String {
         let formatter = MeasurementFormatter()
         formatter.unitOptions = .providedUnit
-        formatter.unitStyle = .short
+        formatter.unitStyle = style
         formatter.numberFormatter.maximumFractionDigits = digits
         formatter.numberFormatter.minimumFractionDigits = 0
         return formatter.string(from: m)

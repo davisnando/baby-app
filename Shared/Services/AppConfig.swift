@@ -4,14 +4,23 @@ import Foundation
 /// The values come from build settings (see project.yml) through Info.plist.
 enum AppConfig {
     static var appGroupID: String {
-        Bundle.main.object(forInfoDictionaryKey: "NNAppGroupID") as? String ?? "group.com.example.nursenap"
+        Bundle.main.object(forInfoDictionaryKey: "NNAppGroupID") as? String ?? "group.com.nandodavis.nursenap"
     }
 
     static var cloudKitContainerID: String {
-        Bundle.main.object(forInfoDictionaryKey: "NNCloudKitContainerID") as? String ?? "iCloud.com.example.nursenap"
+        Bundle.main.object(forInfoDictionaryKey: "NNCloudKitContainerID") as? String ?? "iCloud.com.nandodavis.nursenap"
     }
 
     static let urlScheme = "nursenap"
+
+    /// Debug builds launched with `-screenshotDemo` use a separate local store with sample data.
+    static var isScreenshotDemo: Bool {
+        #if DEBUG
+        return ProcessInfo.processInfo.arguments.contains("-screenshotDemo")
+        #else
+        return false
+        #endif
+    }
 
     /// True when running inside the widget extension.
     static var isExtension: Bool {

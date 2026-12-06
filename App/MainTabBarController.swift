@@ -19,11 +19,31 @@ final class MainTabBarController: UITabBarController {
         appearance.backgroundColor = Palette.card
         tabBar.standardAppearance = appearance
         tabBar.scrollEdgeAppearance = appearance
+        NotificationCenter.default.addObserver(self, selector: #selector(updateRequestBadge), name: SharingCoordinator.requestsChanged, object: nil)
+        #if DEBUG
+        // Screenshot runs: `-screenshotDemo -demoTab 2` opens Trends.
+        if AppConfig.isScreenshotDemo {
+            selectedIndex = UserDefaults.standard.integer(forKey: "demoTab")
+        }
+        #endif
     }
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         showOnboardingIfNeeded()
+        #if DEBUG
+        // Screenshot runs: `-demoLog bottle` opens the editor for a new bottle.
+        if AppConfig.isScreenshotDemo, presentedViewController == nil,
+           let raw = UserDefaults.standard.string(forKey: "demoLog"), let kind = EventKind(rawValue: raw) {
+            today.presentEditor(for: kind)
+        }
+        #endif
+    }
+
+    /// Requests to join a shared baby wait in Settings.
+    @objc private func updateRequestBadge() {
+        let count = SharingCoordinator.shared.totalPendingRequests
+        viewControllers?.last?.tabBarItem.badgeValue = count > 0 ? "\(count)" : nil
     }
 
     private func nav(_ vc: UIViewController, title: String, symbol: String) -> UINavigationController {
@@ -32,8 +52,9 @@ final class MainTabBarController: UITabBarController {
         nav.tabBarItem = UITabBarItem(title: title, image: UIImage(systemName: symbol), tag: 0)
         nav.navigationBar.prefersLargeTitles = true
         let appearance = UINavigationBarAppearance()
+        // Transparent, no background colour: the page behind already has it. An opaque bar
+        // colour hid the large title behind it after scrolling down and back up.
         appearance.configureWithTransparentBackground()
-        appearance.backgroundColor = Palette.background
         appearance.titleTextAttributes = [.foregroundColor: Palette.text]
         appearance.largeTitleTextAttributes = [.foregroundColor: Palette.text]
         nav.navigationBar.standardAppearance = appearance

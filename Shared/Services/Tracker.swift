@@ -100,6 +100,8 @@ final class Tracker {
         }
         request.predicate = NSCompoundPredicate(andPredicateWithSubpredicates: predicates)
         request.sortDescriptors = [NSSortDescriptor(key: "startDate", ascending: false)]
+        // An entry open in the editor is inserted but unsaved; it must not show up until saved.
+        request.includesPendingChanges = false
         let results = (try? context.fetch(request)) ?? []
         // Timed events that ended before the range are excluded above; point events must start inside it.
         return results.filter { event in
@@ -117,6 +119,7 @@ final class Tracker {
         let request = Event.fetchRequest()
         request.predicate = NSPredicate(format: "baby == %@", baby)
         request.sortDescriptors = [NSSortDescriptor(key: "startDate", ascending: true)]
+        request.includesPendingChanges = false
         return (try? context.fetch(request)) ?? []
     }
 
@@ -125,6 +128,7 @@ final class Tracker {
         request.predicate = NSPredicate(format: "baby == %@ AND kind IN %@", baby, kinds.map(\.rawValue))
         request.sortDescriptors = [NSSortDescriptor(key: "startDate", ascending: false)]
         request.fetchLimit = 1
+        request.includesPendingChanges = false
         return try? context.fetch(request).first
     }
 

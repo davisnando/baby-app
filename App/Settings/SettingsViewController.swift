@@ -15,11 +15,13 @@ final class SettingsViewController: UITableViewController {
         tableView.backgroundColor = Palette.background
         NotificationCenter.default.addObserver(self, selector: #selector(reload), name: PersistenceController.dataChanged, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(reload), name: ThemeController.changed, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(reload), name: SharingCoordinator.requestsChanged, object: nil)
     }
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         reload()
+        SharingCoordinator.shared.refreshRequests()
     }
 
     @objc private func reload() {
@@ -83,7 +85,11 @@ final class SettingsViewController: UITableViewController {
             let baby = babies[indexPath.row]
             let persistence = PersistenceController.shared
             content.text = L("share.with %@", baby.displayName)
-            if persistence.isParticipantObject(baby) {
+            let requests = SharingCoordinator.shared.pendingRequests[baby.objectID] ?? 0
+            if requests > 0 {
+                content.secondaryText = L("share.requests %lld", requests)
+                content.secondaryTextProperties.color = Palette.accent
+            } else if persistence.isParticipantObject(baby) {
                 content.secondaryText = L("share.sharedWithYou")
             } else if persistence.isShared(baby) {
                 content.secondaryText = L("share.shared")

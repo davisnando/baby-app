@@ -102,7 +102,12 @@ final class PillButton: UIButton {
             config.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(textStyle: .subheadline)
         }
         config.title = title
+        config.titleLineBreakMode = .byTruncatingTail
         configuration = config
+        // Long translations ("Wechseln") shrink a little instead of wrapping mid-word.
+        titleLabel?.numberOfLines = 1
+        titleLabel?.adjustsFontSizeToFitWidth = true
+        titleLabel?.minimumScaleFactor = 0.7
         heightAnchor.constraint(greaterThanOrEqualToConstant: 48).isActive = true
         addAction(UIAction { _ in
             UIImpactFeedbackGenerator(style: .medium).impactOccurred()

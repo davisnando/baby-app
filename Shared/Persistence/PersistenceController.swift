@@ -24,13 +24,13 @@ final class PersistenceController {
     }
 
     private init() {
-        let useCloudKit = !AppConfig.isExtension
+        let useCloudKit = !AppConfig.isExtension && !AppConfig.isScreenshotDemo
         let model = CoreDataModel.shared
         container = useCloudKit
             ? NSPersistentCloudKitContainer(name: "NurseNap", managedObjectModel: model)
             : NSPersistentContainer(name: "NurseNap", managedObjectModel: model)
 
-        let baseURL = AppConfig.sharedContainerURL.appendingPathComponent("Stores", isDirectory: true)
+        let baseURL = AppConfig.sharedContainerURL.appendingPathComponent(AppConfig.isScreenshotDemo ? "DemoStores" : "Stores", isDirectory: true)
         try? FileManager.default.createDirectory(at: baseURL, withIntermediateDirectories: true)
 
         let privateDesc = NSPersistentStoreDescription(url: baseURL.appendingPathComponent("private.sqlite"))
@@ -60,6 +60,21 @@ final class PersistenceController {
                 assertionFailure("Failed to load store \(desc.url?.lastPathComponent ?? "?"): \(error)")
             }
         }
+
+        #if DEBUG
+        // `-initCloudKitSchema` (debug build, signed in to iCloud): writes every record type and
+        // field to the Development environment, ready for Deploy Schema Changes in the CloudKit
+        // Console. TestFlight and App Store builds use Production, which has no schema until then.
+        if useCloudKit, ProcessInfo.processInfo.arguments.contains("-initCloudKitSchema"),
+           let ck = container as? NSPersistentCloudKitContainer {
+            do {
+                try ck.initializeCloudKitSchema(options: [])
+                print("CloudKit schema initialized in Development")
+            } catch {
+                print("CloudKit schema init failed: \(error)")
+            }
+        }
+        #endif
 
         let coordinator = container.persistentStoreCoordinator
         privateStore = coordinator.persistentStore(for: privateDesc.url!)

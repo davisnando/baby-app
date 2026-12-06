@@ -6,6 +6,10 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         _ = PersistenceController.shared
+        ReviewPrompter.noteLaunch()
+        #if DEBUG
+        DemoData.seedIfRequested()
+        #endif
         // CloudKit sends silent pushes when the other parent changes data.
         application.registerForRemoteNotifications()
         return true
@@ -46,7 +50,10 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         PersistenceController.shared.viewContext.refreshAllObjects()
         NotificationCenter.default.post(name: PersistenceController.dataChanged, object: nil)
         ThemeController.shared.apply()
-        Task { @MainActor in LiveActivityController.shared.sync() }
+        Task { @MainActor in
+            LiveActivityController.shared.sync()
+            SharingCoordinator.shared.refreshRequests()
+        }
     }
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {

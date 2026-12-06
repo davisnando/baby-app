@@ -28,6 +28,13 @@ enum Fmt {
     static func ago(_ date: Date, now: Date = Date()) -> String {
         let seconds = now.timeIntervalSince(date)
         if seconds < 60 { return L("time.justNow") }
+        if seconds >= 24 * 3600 {
+            // "4d ago" rather than "98h 10m ago".
+            let formatter = DateComponentsFormatter()
+            formatter.unitsStyle = .abbreviated
+            formatter.allowedUnits = [.day]
+            return L("time.ago %@", formatter.string(from: seconds) ?? "")
+        }
         return L("time.ago %@", duration(seconds))
     }
 

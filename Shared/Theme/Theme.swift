@@ -65,7 +65,9 @@ final class ThemeController {
     func apply() {
         guard let window else { return }
         let night = isNightNow
-        guard window.traitOverrides[NightModeTrait.self] != night else { return }
+        // Reading an override that was never set trips a UIKit assertion, so check first.
+        let current = window.traitOverrides.contains(NightModeTrait.self) && window.traitOverrides[NightModeTrait.self]
+        guard current != night || !window.traitOverrides.contains(NightModeTrait.self) else { return }
         window.traitOverrides[NightModeTrait.self] = night
         window.overrideUserInterfaceStyle = night ? .dark : .unspecified
         window.tintColor = Palette.accent
