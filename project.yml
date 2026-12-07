@@ -13,7 +13,7 @@ settings:
     APP_BUNDLE_ID: com.nandodavis.nursenap
     APP_GROUP_ID: group.com.nandodavis.nursenap
     CLOUDKIT_CONTAINER_ID: iCloud.com.nandodavis.nursenap
-    MARKETING_VERSION: "1.0"
+    MARKETING_VERSION: "1.0.1"
     CURRENT_PROJECT_VERSION: "1"
     SWIFT_VERSION: "5.10"
     TARGETED_DEVICE_FAMILY: "1,2"
